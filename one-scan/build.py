@@ -22,7 +22,7 @@ def zip_bytes(path,entries):
             item.compress_type=zipfile.ZIP_DEFLATED
             z.writestr(item,b)
     with zipfile.ZipFile(path) as z:assert z.testzip() is None
-files=['LICENSE','README.md','build.py','network/LICENSE','goggles/go.mod','goggles/mod.json']
+files=['NOTICE','LICENSE','README.md','build.py','network/LICENSE','goggles/go.mod','goggles/mod.json']
 for pat in ['goggles/*.go','goggles/site/*.html','goggles/site/*.css','goggles/site/*.js','network/include/*.h','network/gen/*.h','network/src/*.c','network/src/*.h']:
     files.extend(p.relative_to(base).as_posix() for p in sorted(base.glob(pat)))
 zip_bytes(base/'goggles/site/source.zip',[(name,(base/name).read_bytes()) for name in files])

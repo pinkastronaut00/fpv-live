@@ -8,7 +8,7 @@ Watch the DJI Goggles 3 picture on a nearby phone over local Wi-Fi. The goggles 
 
 | Component | Status |
 | --- | --- |
-| [FPV Live 0.3.4](one-scan/) | Ground-tested viewer. The archived build notes inside this directory describe the pre-install snapshot. They are frozen to reproduce the original binary. |
+| [FPV Live 0.3.5 preview](one-scan/) | Based on the ground-tested 0.3.4 viewer. Adds upstream attribution in the footer and source download. This build has not been tested on hardware. |
 | [Next version — camera banner preference](next/) | Experimental companion patch for Tinkerglass Analog FPV. Host-tested and linked for ARM64. No hardware validation yet. The viewer by itself cannot change a pilot HUD. |
 
 ## Watch
@@ -37,3 +37,9 @@ cc -std=c11 -Wall -Wextra -Werror tests/banner.c -o build/banner-test
 The builder generates the embedded source archive before Go compilation. On Windows use `windows-x86_64` and a native C compiler for the last test. The unsigned viewer package is `build/fpv.zip`. Use the matching Tinkerglass mod tooling and review its device checks. The source ZIP and this repository ZIP are not install packages.
 
 See [ground tests and limitations](docs/verification.md) and [license information](NOTICE.md). This is an independent project.
+
+## Upstream credits
+
+FPV Live is an independent companion to [Tinkerglass](https://github.com/tinkerglass-org/tinkerglass) by Zuim and contributors. The network helper adapts Network by dmitrii-galantsev. Video comes from Screen Cast by rodrigoniebla-cyber. Analog FPV is by MacieGx, yi5, LAP87 and contributors. The QR generator is by Project Nayuki.
+
+Tinkerglass credits grom-labs for toolya — https://toolya.dev and natartos. See the [original upstream notice](one-scan/NOTICE).

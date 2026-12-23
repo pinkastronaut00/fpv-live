@@ -3,7 +3,7 @@
   "sdk": "^1.1.0",
   "id": "local_fpv",
   "name": "FPV Live",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "summary": "One switch for a private FPV Live hotspot and phone viewer.",
   "description": "For ground tests. With Network and Screen Cast off, start FPV Live to share on your private 2.4 GHz hotspot. Join by Wi-Fi QR and open http://192.168.4.1. Anyone on the hotspot can watch. HTTP is unencrypted. Sharing stays on while a device is connected and stops after five minutes with no devices or on a second press. Power off ends sharing. Optional existing link mode leaves manually started services running.",
   "authors": ["FPV Live contributors"],

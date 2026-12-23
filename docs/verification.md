@@ -17,6 +17,6 @@ The native Safe Zone rectangle disappeared from HD and analog output after disab
 
 ## Reproduction on Windows
 
-The archived viewer built with Go 1.27.5 and Android NDK r27d. The expected SHA-256 for the viewer mod archive is `6eb961fc98d8b0a742bb56e50a18d8086743ce31f253811fa5a0cef9b8091407`. The expected SHA-256 for its embedded source archive is `0e97f737b5ac9119c4cbab6d5f42d9168da8271e9a8e7618688dd945ddeb6a1f`.
+These hashes identify the original 0.3.4 build only. The public preview includes notice and version changes. The archived viewer built with Go 1.27.5 and Android NDK r27d. The expected SHA-256 for the viewer mod archive is `6eb961fc98d8b0a742bb56e50a18d8086743ce31f253811fa5a0cef9b8091407`. The expected SHA-256 for its embedded source archive is `0e97f737b5ac9119c4cbab6d5f42d9168da8271e9a8e7618688dd945ddeb6a1f`.
 
 The next-version patch passed the upstream manifest validator, an apply check and a separate ARM64 shared-library link against the eight upstream Analog FPV preload sources. The host matcher tests passed. Neither a full upstream bundle nor live HUD behavior was verified.
