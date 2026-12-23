@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e10">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>FPV Live • Spectator</title>
+<link rel="stylesheet" href="viewer.css">
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-logo" viewBox="0 0 36 32"><path d="M3 6h8l7 8 7-8h8L18 25z" fill="currentColor" stroke="none"/><path d="M5 21v5h6m14 0h6v-5M15 5h6"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4h3m4 0v-1m0-6v.2"/><path d="M6.5 6.5h.1m10.9 0h.1m-11.1 11h.1"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0"/><circle cx="12" cy="20" r=".8"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 18v-2m5 2v-6m5 6V8m5 10V4" stroke-width="3"/></symbol>
+<symbol id="i-viewers" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 2 7"/></symbol>
+</svg>
+<header class="top wrap">
+<div class="brand"><svg class="mark" aria-hidden="true"><use href="#i-logo"/></svg>FPV Live</div>
+<div class="connection"><svg aria-hidden="true"><use href="#i-wifi"/></svg>Local Wi-Fi</div>
+<button class="share" id="share"><svg aria-hidden="true"><use href="#i-qr"/></svg>Video link</button>
+</header>
+<main class="wrap">
+<section class="show" aria-label="Spectator video" id="show">
+<div id="stage" class="stage">
+<video id="video" muted autoplay playsinline webkit-playsinline disableremoteplayback preload="auto" aria-label="Flight video"></video>
+<div id="shade" class="shade">
+<div class="spinner" id="spinner"></div>
+<button id="bigPlay" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play video</span></button>
+<div id="explain">Wi-Fi connected. Opening the viewer…</div>
+<div id="progress" class="progress" data-step="1" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+<div class="badge" id="badge" hidden>Test feed</div>
+<button class="close-wide" id="closeWide" aria-label="Back to viewer" hidden><svg aria-hidden="true"><use href="#i-close"/></svg>Back</button>
+<button class="turn" id="turn" aria-label="Rotate picture" hidden><svg aria-hidden="true"><use href="#i-reset"/></svg>Rotate</button>
+</div>
+<div class="bar">
+<button id="toggle" class="round" aria-label="Play video" disabled><svg aria-hidden="true"><use id="toggleIcon" href="#i-play"/></svg></button>
+<div class="now"><div class="state" id="state" role="status">Connected</div><div class="desc" id="desc">Opening video…</div></div>
+<button id="refresh" class="icon" aria-label="Jump to live video" title="Jump to live video"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
+<button id="expand" class="icon expand" aria-label="Full screen" title="Full screen"><svg aria-hidden="true"><use href="#i-full"/></svg><span>Full screen</span></button>
+</div>
+</section>
+<div id="modes" class="modes" role="group" aria-label="Playback mode" hidden>
+<span>Playback</span><button id="stable" aria-pressed="false">Stable</button><button id="fast" aria-pressed="false">Low delay</button>
+</div>
+<aside class="handoff" id="handoff" hidden>
+<div class="handoffRow" id="handoffRow">
+<a id="external" href="./" target="_blank" rel="noopener noreferrer">Open in browser <span aria-hidden="true">↗</span></a>
+<a id="chrome" hidden rel="noreferrer noopener">Chrome <span aria-hidden="true">↗</span></a>
+<button id="copyBrowser">Copy link</button>
+</div>
+<p id="browserHelp" aria-live="polite">Stay on this Wi-Fi. The video moves only when the other window connects.</p>
+<div class="address" id="address" hidden></div>
+</aside>
+<div class="below">
+<div class="intro">
+<h1 id="heading">Flight camera</h1>
+<p id="hint">Keep this page open while the video starts.</p>
+</div>
+<div class="stats">
+<span><svg aria-hidden="true"><use href="#i-signal"/></svg><span id="rate">— fps</span></span>
+<span><svg aria-hidden="true"><use href="#i-viewers"/></svg><span id="viewers">— viewing</span></span>
+<span id="buffer" hidden></span>
+</div>
+</div>
+<footer>For spectators only. Video is delayed. <a href="source.zip" download>Source</a> · 0.3.4</footer>
+</main>
+<dialog id="sharing" aria-labelledby="dialogTitle">
+<div class="dialogHead"><h2 id="dialogTitle">Share this view</h2><button class="icon" id="closeShare" aria-label="Close sharing"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<p>Already on this Wi-Fi? This link opens the video. New viewers should scan the pilot’s Wi-Fi card to join.</p>
+<canvas hidden class="qr" width="396" height="396" role="img" aria-label="QR code for the goggles viewer"></canvas>
+<div class="urlrow"><input id="url" type="text" readonly aria-label="Viewing address" autocomplete="off"><button id="copy">Copy</button></div>
+<p id="copied" aria-live="polite">Only share with people you trust. The address works while sharing is on.</p>
+</dialog>
+</body>
+</html>

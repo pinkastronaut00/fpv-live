@@ -1,0 +1,27 @@
+{
+  "schema": 3,
+  "sdk": "^1.1.0",
+  "id": "local_fpv",
+  "name": "FPV Live",
+  "version": "0.3.4",
+  "summary": "One switch for a private FPV Live hotspot and phone viewer.",
+  "description": "For ground tests. With Network and Screen Cast off, start FPV Live to share on your private 2.4 GHz hotspot. Join by Wi-Fi QR and open http://192.168.4.1. Anyone on the hotspot can watch. HTTP is unencrypted. Sharing stays on while a device is connected and stops after five minutes with no devices or on a second press. Power off ends sharing. Optional existing link mode leaves manually started services running.",
+  "authors": ["FPV Live contributors"],
+  "license": "AGPL-3.0-or-later",
+  "platforms": {"zv902":"1.0.1600"},
+  "requires": {"network":"0.3.0","screencast":"0.4.0"},
+  "maturity": "alpha",
+  "default": false,
+  "capabilities": [
+    "Starts its own 2.4 GHz hotspot with a private Network helper and a LAN Screen Cast session",
+    "Local DHCP and DNS for phone portal detection, no forwarding. HTTP 80 opens the viewer",
+    "Reads the local hotspot client count. Uses H.264 liveview on port 47800 only on demand",
+    "Serves unencrypted video over HTTP on port 8787 of the active private Wi-Fi address, up to three viewer slots",
+    "Writes status and local toggle state in this mod's own run folder"
+  ],
+  "build": {"bins":{"fpvlive":{"src":["*.go"]},"network":{"src":["network/src/*.c"],"include":["network/include","network/gen"]}}},
+  "menu": [{"label":"FPV Live","subtitle":"Private Wi-Fi and live video","run":"fpvlive","args":[],"priority":245,"kind":"toggle","state":"local_fpv/status"}],
+  "home":{"order":5,"glyph":"cast","idle":"Off","hint":"Press to share with phones"},
+  "page":{"status":true},
+  "config":{"home_wifi":{"type":"bool","label":"Use existing link","default":false,"live":true,"help":"Off starts a private hotspot. On uses Network and Screen Cast that you already started, including a trusted home LAN. No welcome page in that mode. Change only while stopped."}}
+}

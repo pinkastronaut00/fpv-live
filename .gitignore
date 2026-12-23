@@ -1,0 +1,12 @@
+/build/
+/one-scan/goggles/site/source.zip
+*.zip
+*.log
+*.png
+*.mp4
+*.mov
+*.conf
+*.pem
+*.key
+.env*
+__pycache__/

@@ -1,0 +1,78 @@
+--- a/mods/analog/mod.json
++++ b/mods/analog/mod.json
+@@ -45,6 +45,7 @@
+     }
+   },
+   "config": {
++    "hide_cam_banner": { "type": "bool", "label": "Hide camera calibration banner", "default": false, "live": true, "help": "Digital mode only. Hides the exact English Camera calibration error banner. Check Status for the fault. This does not calibrate the camera. Turn off to restore the banner." },
+     "bandwidth": { "type": "enum", "label": "Bandwidth", "default": "20 MHz", "options": ["10 MHz", "20 MHz"], "live": true, "help": "20 MHz keeps more colour and less grain on a weak link. 10 MHz leaves the radio more spare time. The picture starts again within a second." },
+     "antennas": { "type": "enum", "label": "Antennas", "default": "All four", "options": ["Best one", "Two combined", "All four"], "live": true, "help": "All four antennas combined on the goggles, the best two, or the best one alone. Simulated: about 6 dB less noise with four equal antennas (3 dB with two), nothing lost when some are weak. The picture starts again within a second." },
+     "picture_shape": { "type": "enum", "label": "Picture shape", "default": "4:3", "options": ["4:3", "16:9", "Native 2x"], "live": true, "help": "4:3 fills 1440x1080; 16:9 fills the whole width for a wide camera. Native 2x centres 1280x960 with doubled pixels across and exact 2x NTSC height (4:3 on PAL), keeping the OSD crisp. The picture starts again a second or two later." },
+--- a/mods/analog/stock_ui.c
++++ b/mods/analog/stock_ui.c
+@@ -82,10 +82,31 @@
+ static int g_connecting, g_connecting_next;
+ static char g_message[STOCK_UI_MESSAGE], g_message_next[STOCK_UI_MESSAGE];
+ 
++/* FPV Live experimental display preference. All caption state stays on the UI thread. */
++#include "camera_banner.h"
++static int hide_camera_banner;
++static void *hidden_capsule;
++static int (*compare_caption)(void *, void *);
++
+ EXPORT void DuNotificationViewCapsule_UpdateCaption(void *self, void *note)
+ {
+     REAL(void, "DuNotificationViewCapsule_UpdateCaption", void *, void *);
+     void *ours[0x100 / sizeof(void *)] = { 0 };
++    if (self && self == hidden_capsule && g_set_visible) {
++        hidden_capsule = NULL;
++        if (note) g_set_visible(self, 1);
++    }
++    if (self && note && real && g_set_visible && g_new_str && compare_caption &&
++        hide_camera_banner && !stock_ui_analog()) {
++        void *caption = NULL;
++        memcpy(&caption, (const char *)note + LINE_CAPTION, sizeof caption);
++        if (camera_banner_match(hide_camera_banner, stock_ui_analog(), caption, g_new_str, compare_caption)) {
++            real(self, note);
++            g_set_visible(self, 0);
++            hidden_capsule = self;
++            return;
++        }
++    }
+     if (stock_ui_analog() && g_set_visible && CONNECTING(note)) {
+         void *s = g_connecting && g_new_str ? g_new_str("Connecting to Analog") : NULL;
+         if (!s) { g_set_visible(self, 0); return; }
+@@ -494,10 +515,25 @@
+     __atomic_store_n(&g_pending, 0, __ATOMIC_RELEASE);
+ }
+ 
++/* Run in the same UI callback queue as the stock refresh. Do not store a note. */
++static void refresh_camera_preference(void *arg)
++{
++    hide_camera_banner = arg != NULL;
++    void *root = __atomic_load_n(&g_root, __ATOMIC_RELAXED);
++    void *capsule = child(child(root, U.notes, 0), U.capsule, 0);
++    if (capsule) U.capsule_event(capsule, capsule);
++}
++
+ void stock_ui_set(int analog, int connecting, int hud_battery, const char *message)
+ {
+     static int digital;
+     if (!g_display) return;
++    static int requested;
++    char value[8] = {0};
++    int next = !analog && compare_caption && H && H->cfg_get &&
++               H->cfg_get(NULL, "hide_cam_banner", value, sizeof value) == 1 && value[0] == '1';
++    if (next != requested && g_display->ui_post(refresh_camera_preference, next ? &requested : NULL) == 0)
++        requested = next;
+     digital = analog ? 0 : digital + 1;
+     if (digital >= RADIO_SETTLE && __atomic_load_n(&g_type_waits, __ATOMIC_ACQUIRE) && g_display->ui_post(set_type, NULL) == 0)
+         __atomic_store_n(&g_type_waits, 0, __ATOMIC_RELAXED);
+@@ -612,6 +648,7 @@
+     if (!g_group_class || !g_image_opacity) TG_LOG(H, TG_WARN, "the OSD keeps some of the last aircraft's parts in analog: missing symbols");
+     const tg_display_api *d = host->service_get(TG_SERVICE_DISPLAY, 2);
+     if (!ok || !d) { TG_LOG(H, TG_WARN, "the stock UI keeps its O4 parts: missing %s", d ? "symbols" : "core.display"); return; }
++    *(void **)&compare_caption = dlsym(RTLD_DEFAULT, "EwCompString");
+     g_toast_class = U.toast;
+     icon_load();
+     g_display = d;
