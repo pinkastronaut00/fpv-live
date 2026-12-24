@@ -16,13 +16,29 @@
  let nativeWide=false;
  const hidden=()=>document.hidden&&!nativeWide;
  const samples=[];
+ let polledAt=null;
+ // Compare a presented frame to a sampled server edge only inside the
+ // current continuous mapping. HTTP polling makes this a lower bound.
+ function displayed(r){
+   if(!r||r.hls||r.fresh||!r.last||r.gen!==info?.generation||
+      r.mediaTime==null||!info?.fastReady||polledAt==null||now()-polledAt>1000)return null;
+   const pts=(r.mediaTime-r.sb.timestampOffset)*90000;
+   if(!Number.isFinite(pts)||pts<r.mapStart||pts>r.last)return null;
+   return Math.round(Math.max(0,(info.edgeEnd-pts)/90));
+ }
  let lastSample=-Infinity,peak=0,resets=0,reason='Start',jumps=0;
  function sample(t,mode){
    if(t-lastSample<1000)return;
    lastSample=t;
    const ms=n=>n==null?null:Math.round(n);
    const queue=lead(),r=run;
-   const row={sec:Math.round(t/1000),mode,generation:info?.generation,
+   const age=polledAt==null?null:ms(t-polledAt);
+   const live=age!=null&&age<2500?info:null;
+   const row={engine:r?(r.hls?'HLS':r.ms?.constructor?.name||'MSE'):'Waiting',
+     statusAgeMs:age,cast:live?.cast??null,castAgeMs:live?.castAgeMS??null,
+     arrivalDriftMs:live?.driftMS??null,keyIntervalMs:live?.keyMS??null,
+     displayedGapMs:displayed(r),writeMs:live?.writeMS??null,peakWriteMs:live?.peakWriteMS??null,
+     serverCuts:live?.cuts??null,sec:Math.round(t/1000),mode,generation:info?.generation,
      fps:ms(info?.fps),mbps:Math.round((info?.mbps||0)*10)/10,
      bufferMs:queue==null?null:ms(queue*1000),deliveryMs:ms(r?.transport),
      pictureAgeMs:r?.advanced?ms(t-r.advanced):null,firstPicture,recoveries,jumps,resets,reason};
@@ -37,8 +53,13 @@
    const mode=row.mode;
    const box=$('telemetry');
    if(!box.open)return;
-   text($('metrics'),mode+' · '+row.sec+' s · '+row.mbps+' Mbps input\nBuffer '+(row.bufferMs??'—')+' ms · Peak '+peak+' ms\nDelivery gap '+(row.deliveryMs??'—')+' ms · Picture age '+(row.pictureAgeMs??'—')+' ms\nRejoins '+recoveries+' · Seeks '+jumps+' · Resets '+resets+'\nLast event: '+reason);
-   $('saveStats').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:'0.3.6',samples}));
+   const c=row.cast,fmt=v=>v??'—';
+   const bridge=c?('Bridge queue '+c.Queue+' · Drops '+c.Dropped+'/'+c.Input+
+     '\nBridge mean '+(c.MeanUS/1000).toFixed(1)+' ms · Max write '+(c.MaxWriteUS/1000).toFixed(1)+' ms'):'Bridge report unavailable';
+   text($('metrics'),bridge+'\nInput drift '+fmt(row.arrivalDriftMs)+' ms · Key '+fmt(row.keyIntervalMs)+' ms'+
+     '\nPhone write '+fmt(row.writeMs)+' ms · Cuts '+fmt(row.serverCuts)+
+     '\nDisplayed gap ≥ '+fmt(row.displayedGapMs)+' ms · Poll age '+fmt(row.statusAgeMs)+' ms\n'+mode+' · '+row.sec+' s · '+row.mbps+' Mbps input\nBuffer '+(row.bufferMs??'—')+' ms · Peak '+peak+' ms\nDelivery gap '+(row.deliveryMs??'—')+' ms · Picture age '+(row.pictureAgeMs??'—')+' ms\nRejoins '+recoveries+' · Seeks '+jumps+' · Resets '+resets+'\nLast event: '+reason);
+   $('saveStats').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:'0.3.7',samples}));
  }
  $('telemetry').addEventListener('toggle',renderStats);
  const diagnostics=url.searchParams.has('stats');
@@ -302,6 +323,7 @@
      // A fresh independent frame can continue in the SAME decoder after a
      // stalled connection. Keep the decode timeline contiguous for WebKit.
      const offset=Math.max(carry(s),Number.isFinite(video.currentTime)?video.currentTime:0);
+     s.mapStart=start;s.mediaTime=null;
      s.sb.timestampOffset=offset+(start===0?0:(1-start)/90000);
    }
    const received=now();
@@ -475,7 +497,7 @@
        if(run){clear();since=now();}
        failed=0;unsupported=false;nextTry=0;statusMessage='';
      }
-     info=i;
+     info=i;polledAt=now();
      const ready=i.fastReady||i.ready;
      // A transient gap does not require destroying a working decoder.
      if(ready&&!run&&!unsupported&&!needsRetry)start(i);
@@ -484,6 +506,13 @@
        const delay=now()-(s.advanced||s.started);
        if(!s.hls){
          s.readySince=i.fastReady?(s.readySince||now()):0;
+         if(i.cuts!=null){
+           if(s.serverCuts!=null&&i.cuts>s.serverCuts&&s.next&&!s.fresh&&
+              (!s.renewed||now()-s.renewed>1000)){
+             renew(s);reason='Slow connection: fresh keyframe';
+           }
+           s.serverCuts=i.cuts;
+         }
          watchEdge(s,i);
          if(i.fastReady&&s.advanced&&!s.sb?.updating){
            const stale=lead()>1.5||s.transport>1500;

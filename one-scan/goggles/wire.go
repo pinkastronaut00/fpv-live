@@ -52,6 +52,9 @@ func readLink(ctx context.Context, m *feed, address string) error {
 	p := &producer{m: m}
 	defer p.close()
 	var seq uint32
+	var firstAt time.Time
+	var firstPTS, lastKey uint64
+	lastGen := -1
 	var synced, seen bool
 	var header [8]byte
 	var buf []byte
@@ -126,8 +129,28 @@ func readLink(ctx context.Context, m *feed, address string) error {
 			}
 			if p.part != nil {
 				last = time.Now()
+				pts := be.Uint64(body)
+				m.Lock()
+				if lastGen != m.generation || pts < firstPTS {
+					firstAt = last
+					firstPTS = pts
+					lastKey = 0
+					lastGen = m.generation
+				}
+				m.health.driftMS = last.Sub(firstAt).Milliseconds() - int64((pts-firstPTS)/1000)
+				if len(p.sizes) == 1 {
+					if lastKey > 0 && pts > lastKey {
+						m.health.keyMS = (pts - lastKey) / 1000
+					}
+					lastKey = pts
+				}
+				m.Unlock()
 			}
-		case "STAT", "PONG":
+		case "STAT":
+			if synced {
+				m.readReport(body, time.Now())
+			}
+		case "PONG":
 		case "DONE":
 			return noFrames
 		default:

@@ -102,6 +102,9 @@ func (k *kiosk) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		accepted, elsewhere := k.m.enter(addr, id, role, phase)
 		h.Set("Content-Type", "application/json")
 		reply := k.m.status(accepted)
+		if accepted {
+			k.m.metrics(reply, addr+" "+id, time.Now())
+		}
 		if elsewhere {
 			reply["elsewhere"] = true
 			reply["note"] = "Video is open in another window"

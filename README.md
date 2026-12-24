@@ -64,7 +64,7 @@ One iPhone showed all 21 marker changes in each run. These are estimates from di
 
 | Component | Status |
 | --- | --- |
-| [FPV Live 0.3.6 local beta](one-scan/) | Based on the ground-tested 0.3.4 viewer. Adds low-delay recovery and session diagnostics. This build has not been tested on hardware. |
+| [FPV Live 0.3.7 local beta](one-scan/) | Based on the ground-tested 0.3.4 viewer. Adds Screen Cast reports, playback timing and per-viewer backlog recovery. This build has not been tested on hardware. |
 | [Next version â€” camera banner preference](next/) | Experimental companion patch for Tinkerglass Analog FPV. Host-tested and linked for ARM64. No hardware validation yet. The viewer by itself cannot change a pilot HUD. |
 
 ## Build and test

@@ -15,7 +15,9 @@ const audience = 3
 
 // There is one producer and a shared rolling timeline for all viewers.
 type feed struct {
-	windows map[string]viewer
+	health   health
+	delivery map[string]delivery
+	windows  map[string]viewer
 	sync.Mutex
 	pool                                               blockPool
 	origin, last, started                              time.Time
@@ -45,6 +47,8 @@ func (m *feed) clearLocked() {
 	}
 	m.edge = nil
 	m.number = 0
+	m.health = health{}
+	m.delivery = nil
 	m.notifyLocked()
 	for _, f := range m.items {
 		f.release()
@@ -77,6 +81,7 @@ func (m *feed) guestsLocked(now time.Time) int {
 	for id, t := range m.recent {
 		if now.Sub(t) > activeLifetime {
 			delete(m.recent, id)
+			delete(m.delivery, id)
 		}
 	}
 	for ip, v := range m.windows {

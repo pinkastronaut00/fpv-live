@@ -36,6 +36,7 @@ func (m *feed) enter(ip, id, role, phase string) (accepted, elsewhere bool) {
 		for old := range m.recent {
 			if old != key && strings.HasPrefix(old, ip+" ") {
 				delete(m.recent, old)
+				delete(m.delivery, old)
 			}
 		}
 	}

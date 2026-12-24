@@ -73,9 +73,11 @@ func (k *kiosk) frames(w http.ResponseWriter, r *http.Request, g int, ip, id str
 		started = true
 		// Renew only while video is moving. Limit write time on a weak link.
 		_ = ctl.SetWriteDeadline(time.Now().Add(2200 * time.Millisecond))
+		began := time.Now()
+		end := tail.end
 		err := writeBatch(w, batch)
 		dropBatch(batch)
-		if err != nil || ctl.Flush() != nil {
+		if err != nil || ctl.Flush() != nil || k.m.sent(ip+" "+id, g, end, began, time.Now()) {
 			return
 		}
 	}
