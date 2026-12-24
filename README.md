@@ -22,7 +22,7 @@ Choose **Low delay**, tap **Full screen** and turn your phone sideways. The scre
 
 **This beta ships as source code.** Neither GitHub’s repository ZIP nor the release source ZIP can be flashed to the goggles. If FPV Live is already installed, skip to [Watch on a phone](#watch-on-a-phone).
 
-1. **Check compatibility.** The 0.3.4 ground test used Goggles 3 firmware 01.00.1600, [Tinkerglass 0.4.0](https://github.com/tinkerglass-org/tinkerglass/tree/b461e9a6ed587f899e88f810715de9ff340b8ae5), Network 0.3.0 and Screen Cast 0.4.0. Analog viewing also requires the Analog FPV mod. This project assumes a compatible Tinkerglass installation.
+1. **Check compatibility.** FPV Live 0.4.0 beta was installed on Goggles 3 firmware 01.00.1600 with [Tinkerglass 0.5.0-dev](https://github.com/tinkerglass-org/tinkerglass/tree/2bf589a68ebe3ebdb151653645c7c86cebe62ace), Network 0.3.0 and Screen Cast 0.6.1. Analog FPV and OpenOFDM are separate receiver mods.
 2. **Install the viewer.** [Build and test](#build-and-test) the source. Use the matching Tinkerglass mod tooling to install `build/fpv.zip` after its device checks pass. The experimental camera patch is optional and separate.
 3. **Configure Network.** Pick **Hotspot**, a unique network name, a dedicated password of at least 12 characters and a locally permitted 2.4 GHz channel from 1 to 11. Keep the Screen Cast port at `47800`.
 4. **Leave Network, Screen Cast and Use existing link off.** FPV Live starts the services it needs in this mode. Keep the Wi-Fi QR private. Anyone on the hotspot can view the unencrypted feed, including any location information in the OSD.
@@ -34,6 +34,10 @@ Choose **Low delay**, tap **Full screen** and turn your phone sideways. The scre
 3. **Open the picture.** Watch in the welcome window and tap **Play** if needed. If the window never appears, open Safari or Chrome and enter **`http://192.168.4.1:8787/`** while connected to the goggles.
 4. **Choose Low delay.** Tap **Full screen** and turn the phone sideways. Try **Stable** if the phone struggles to play the stream and you can tolerate more delay.
 5. **Pilot — stop sharing.** On the ground, press **FPV Live** again. Closing the browser or locking the phone can leave the hotspot running.
+
+## Video System in 0.4.0
+
+With the aircraft disarmed, open **Apps → Video System**. Exit the active receiver with **Back** before switching. **DJI Digital** returns you to the stock controls, where you can use **Select Aircraft**. **Analog** and **HDZero** open the installed receiver’s channel picker. HDZero is experimental and observer-only. Only video that reaches DJI Liveview can appear on a phone. Check for motion on both displays before relying on sharing.
 
 ## Troubleshooting
 
@@ -64,7 +68,7 @@ One iPhone showed all 21 marker changes in each run. These are estimates from di
 
 | Component | Status |
 | --- | --- |
-| [FPV Live 0.3.7 local beta](one-scan/) | Based on the ground-tested 0.3.4 viewer. Adds Screen Cast reports, playback timing and per-viewer backlog recovery. This build has not been tested on hardware. |
+| [FPV Live 0.4.0 beta](one-scan/) | Adds Video System controls, playback timing and recovery for slow viewers. Startup and analog reception were checked on the ground. Phone playback on this build and HDZero sharing remain unverified. |
 | [Next version â€” camera banner preference](next/) | Experimental companion patch for Tinkerglass Analog FPV. Host-tested and linked for ARM64. No hardware validation yet. The viewer by itself cannot change a pilot HUD. |
 
 ## Build and test
@@ -72,14 +76,16 @@ One iPhone showed all 21 marker changes in each run. These are estimates from di
 Use Python 3.12, Go 1.27.5, Node.js and the Android NDK r27d. From this directory run the following with the NDK host directory for your system.
 
 ```sh
-python one-scan/build.py --llvm "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64" --out build
+git clone https://github.com/tinkerglass-org/tinkerglass.git build/tinkerglass
+git -C build/tinkerglass checkout --detach 2bf589a68ebe3ebdb151653645c7c86cebe62ace
+python one-scan/build.py --tg build/tinkerglass --llvm "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64" --out build
 (cd one-scan/goggles && go test -count=1 .)
 node tests/viewer_controls.cjs
 cc -std=c11 -Wall -Wextra -Werror tests/banner.c -o build/banner-test
 ./build/banner-test
 ```
 
-The builder generates the embedded source archive before Go compilation. On Windows use `windows-x86_64` and a native C compiler for the last test. The unsigned viewer package is `build/fpv.zip`. Use the matching Tinkerglass mod tooling and review its device checks. The source ZIP and this repository ZIP are not install packages.
+The Video System executable links the UI and runtime sources from the pinned Tinkerglass checkout. The builder generates the embedded source archive before Go compilation. On Windows use `windows-x86_64` and a native C compiler for the last test. The unsigned viewer package is `build/fpv.zip`. Use the matching Tinkerglass mod tooling and review its device checks. The source ZIP and this repository ZIP are not install packages.
 
 See [ground tests and limitations](docs/verification.md) and [license information](NOTICE.md). This is an independent project.
 
