@@ -1,14 +1,20 @@
 # FPV Live
 
-Share the digital or analog picture from DJI Goggles 3 with a nearby phone. The goggles host the viewer over local Wi-Fi. Spectators can see the pilot’s on-screen display (OSD) without installing a phone app or using mobile data.
+![FPV Live welcome screen in demo mode showing video, Full screen, Low delay and Open in browser controls](docs/viewer.jpg)
 
-![Aircraft sends HD or analog video to Goggles 3. The goggles relay it over a 2.4 GHz hotspot to a phone browser.](docs/signal.svg)
+**Scan the pilot’s Wi-Fi QR → tap Join → watch in the welcome window.** Tap **Play** if needed, then **Full screen** and turn your phone sideways. [No welcome window?](#watch-on-a-phone)
+
+*Screenshot of FPV Live 0.3.5 running in Chrome’s mobile layout with an AI-generated sample scene.*
+
+Share the digital or analog picture from DJI Goggles 3 with a nearby phone. The goggles host the viewer over local Wi-Fi. Spectators can see the pilot’s on-screen display (OSD) without installing a phone app or using mobile data.
 
 **Spectators only.** Pilot through the goggles. The phone picture can freeze or arrive late. Start and stop sharing on the ground.
 
 [First setup](#first-setup) · [Watch on a phone](#watch-on-a-phone) · [Troubleshooting](#troubleshooting) · [Field notes](#field-notes) · [Build and test](#build-and-test)
 
 ## First setup
+
+![Aircraft sends HD or analog video to Goggles 3. The goggles relay it over a 2.4 GHz hotspot to a phone browser.](docs/signal.svg)
 
 **This beta ships as source code.** Neither GitHub’s repository ZIP nor the release source ZIP can be flashed to the goggles. If FPV Live is already installed, skip to [Watch on a phone](#watch-on-a-phone).
 
