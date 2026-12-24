@@ -1,26 +1,61 @@
 # FPV Live
 
-Watch the DJI Goggles 3 picture on a nearby phone over local Wi-Fi. The goggles host the page and relay the video they already encode. The spectator sees the selected digital or analog picture with the goggles' on-screen display.
+Share the digital or analog picture from DJI Goggles 3 with a nearby phone. The goggles host the viewer over local Wi-Fi. Spectators can see the pilot’s on-screen display (OSD) without installing a phone app or using mobile data.
 
-**Spectators only.** Video can freeze or arrive late. Use the goggles to pilot. Start and stop sharing on the ground. Anyone on the hotspot can view the unencrypted feed. Keep the Wi-Fi card private.
+![Aircraft sends HD or analog video to Goggles 3. The goggles relay it over a 2.4 GHz hotspot to a phone browser.](docs/signal.svg)
+
+**Spectators only.** Pilot through the goggles. The phone picture can freeze or arrive late. Start and stop sharing on the ground.
+
+[First setup](#first-setup) · [Watch on a phone](#watch-on-a-phone) · [Troubleshooting](#troubleshooting) · [Field notes](#field-notes) · [Build and test](#build-and-test)
+
+## First setup
+
+**This beta ships as source code.** Neither GitHub’s repository ZIP nor the release source ZIP can be flashed to the goggles. If FPV Live is already installed, skip to [Watch on a phone](#watch-on-a-phone).
+
+1. **Check compatibility.** The 0.3.4 ground test used Goggles 3 firmware 01.00.1600, [Tinkerglass 0.4.0](https://github.com/tinkerglass-org/tinkerglass/tree/b461e9a6ed587f899e88f810715de9ff340b8ae5), Network 0.3.0 and Screen Cast 0.4.0. Analog viewing also requires the Analog FPV mod. This project assumes a compatible Tinkerglass installation.
+2. **Install the viewer.** [Build and test](#build-and-test) the source. Use the matching Tinkerglass mod tooling to install `build/fpv.zip` after its device checks pass. The experimental camera patch is optional and separate.
+3. **Configure Network.** Pick **Hotspot**, a unique network name, a dedicated password of at least 12 characters and a locally permitted 2.4 GHz channel from 1 to 11. Keep the Screen Cast port at `47800`.
+4. **Leave Network, Screen Cast and Use existing link off.** FPV Live starts the services it needs in this mode. Keep the Wi-Fi QR private. Anyone on the hotspot can view the unencrypted feed, including any location information in the OSD.
+
+## Watch on a phone
+
+1. **Pilot — start sharing.** With the aircraft disarmed, check the picture in the goggles. Select **Mods → FPV Live → FPV Live** once. Wait for **Ready**.
+2. **Spectator — join Wi-Fi.** Scan the Wi-Fi QR with the phone camera and accept **Join**. If iOS offers **Use Without Internet**, choose it to stay connected.
+3. **Open the picture.** Watch in the welcome window and tap **Play** if needed. If the window never appears, open Safari and enter **`http://192.168.4.1:8787/`** while connected to the goggles.
+4. **Choose Low delay.** Tap **Full screen** and turn the phone sideways. Try **Stable** if the phone struggles to play the stream and you can tolerate more delay.
+5. **Pilot — stop sharing.** On the ground, press **FPV Live** again. Closing the browser or locking the phone can leave the hotspot running.
+
+## Troubleshooting
+
+| What you see | What to try |
+| --- | --- |
+| Wi-Fi connected but no viewer | Check the selected network and automatic IP assignment. Type the full HTTP address above, including port 8787. |
+| “Loading the first frames” persists | Check for a live picture in the goggles and **Ready** in FPV Live. Try Safari directly, then **Stable** if decoding fails. |
+| Picture plays several seconds behind | Check whether playback switched to **Stable**. Select **Low delay** and tap the circular arrow to catch up. |
+| Hotspot restarted and the picture disappeared | Manually reselect the hotspot in Wi-Fi settings, even with Auto-Join enabled. Reopen the viewer. |
+| Browser shortcut does nothing | Tap **Watch here** in the welcome window or enter the address manually in Safari. |
+| Thin rectangle inside the image | Check **Settings → Camera → Safe Zone → Status**. On our setup, turning this off with the O4 Air Unit Pro connected also cleared it on analog. The calibration warning is separate. |
+
+## Field notes
+
+![Analog ground tests. Welcome window median 0.41 s and maximum 0.85 s. Safari after rejoining median 0.31 s and maximum 0.42 s.](docs/timing.svg)
+
+One iPhone showed all 21 marker changes in each run. These are estimates from different test conditions, so the gap between medians doesn’t establish which browser is faster. The HD clock check showed about 0.4 seconds of typical delay and one freeze that skipped two ticks. [Test method and limitations](docs/verification.md)
+
+**Three clocks tell different stories.** Safari took 1.72 and 2.54 seconds to show its first frame in two runs. Once playing, the buffer only tells you how much video is queued ahead. The camera, radio link and goggles can already have added delay. To check the whole path, point the camera at a changing marker and compare it with the phone picture in the same recording.
+
+**A useful diagnostic trick.** Open `http://192.168.4.1:8787/?stats=1`. A growing **Delivery gap** means the browser is falling behind the goggles’ latest media. If the gap stays small while **Last picture** keeps climbing, frames may be arriving without the player advancing. [Timing counters and recovery behavior](one-scan/README.md)
+
+**One phone gets one seat.** Safari takes over the welcome player’s slot when it reaches the goggles. Seeing the old player close is expected. Up to three phones can watch, but each receives the full stream. If adding viewers causes stalls, try one phone again.
+
+**A locked phone still counts.** The five-minute hotspot shutdown timer starts after the last device disconnects. Auto-Join can keep a phone associated long after the spectator puts it away. Use the goggles switch for a definite stop.
 
 ## Which version?
 
 | Component | Status |
 | --- | --- |
 | [FPV Live 0.3.5 preview](one-scan/) | Based on the ground-tested 0.3.4 viewer. Adds upstream attribution in the footer and source download. This build has not been tested on hardware. |
-| [Next version — camera banner preference](next/) | Experimental companion patch for Tinkerglass Analog FPV. Host-tested and linked for ARM64. No hardware validation yet. The viewer by itself cannot change a pilot HUD. |
-
-## Watch
-
-The tested combination was Goggles 3 on 01.00.1600 with [Tinkerglass 0.4.0](https://github.com/tinkerglass-org/tinkerglass/tree/b461e9a6ed587f899e88f810715de9ff340b8ae5), Network 0.3.0, Screen Cast 0.4.0 and the optional Analog FPV mod. This project assumes an existing compatible Tinkerglass installation. It does not include DJI firmware.
-
-1. Configure a private 2.4 GHz network in Network with a unique password. Leave Network, Screen Cast and Use existing link off. In the goggles select **Mods → FPV Live → FPV Live** once and wait for Ready.
-2. Join that Wi-Fi network on the phone. Watch in the welcome window or choose **Use Without Internet** if offered and open [the viewer](http://192.168.4.1:8787/) in Safari. For diagnostics append `?stats=1`.
-3. Use **Low delay**. Stable can add several seconds. If the picture gets old, tap the circular arrow. After hotspot loss, reselect the network if necessary.
-4. Press FPV Live again to stop. A connected phone can keep the hotspot running even when the viewer is closed.
-
-A thin rectangle 5% inside every edge can come from **Settings → Camera → Safe Zone → Status**. Turning it off with the O4 Air Unit Pro connected also cleared the analog view on the tested setup. This framing guide is separate from the camera calibration warning.
+| [Next version â€” camera banner preference](next/) | Experimental companion patch for Tinkerglass Analog FPV. Host-tested and linked for ARM64. No hardware validation yet. The viewer by itself cannot change a pilot HUD. |
 
 ## Build and test
 
@@ -42,4 +77,4 @@ See [ground tests and limitations](docs/verification.md) and [license informatio
 
 FPV Live is an independent companion to [Tinkerglass](https://github.com/tinkerglass-org/tinkerglass) by Zuim and contributors. The network helper adapts Network by dmitrii-galantsev. Video comes from Screen Cast by rodrigoniebla-cyber. Analog FPV is by MacieGx, yi5, LAP87 and contributors. The QR generator is by Project Nayuki.
 
-Tinkerglass credits grom-labs for toolya — https://toolya.dev and natartos. See the [original upstream notice](one-scan/NOTICE).
+Tinkerglass credits grom-labs for toolya â€” https://toolya.dev and natartos. See the [original upstream notice](one-scan/NOTICE).

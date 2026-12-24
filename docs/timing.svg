@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 248" width="960" height="248" role="img">
+<title>Analog marker delay on one iPhone, 0.3.4 ground tests</title>
+<rect width="960" height="248" rx="20" fill="#0c1928"/>
+<g font-family="sans-serif" fill="#f2f7ff">
+
+<text x="32" y="40" font-size="23" font-weight="bold">Analog video delay</text>
+<text x="928" y="39" text-anchor="end" font-size="16" fill="#aec4dc">0.3.4   /   21 changes per run</text>
+<g stroke="#30465e"><path d="M280 66v133M420 66v133M560 66v133M700 66v133M840 66v133"/></g>
+<g fill="#aec4dc" font-size="16" text-anchor="middle">
+<text text-anchor="middle" x="280" y="224">0</text><text text-anchor="middle" x="420" y="224">0.25 s</text><text text-anchor="middle" x="560" y="224">0.50 s</text><text text-anchor="middle" x="700" y="224">0.75 s</text><text text-anchor="middle" x="840" y="224">1 s</text></g>
+<g font-size="18"><text x="32" y="98">Welcome window</text><text x="32" y="168">Safari after rejoin</text>
+<path d="M280 92H756M280 162H515.2" stroke="#45657a" stroke-width="5"/>
+<path d="M280 92H509.6M280 162H453.6" stroke="#62e6cf" stroke-width="12"/>
+<path d="M756 81v22M515.2 151v22" stroke="#ffc778" stroke-width="4"/>
+<g fill="#62e6cf"><text x="280" y="78">0.41 s median</text><text x="280" y="148">0.31 s median</text></g>
+<g fill="#ffc778"><text x="768" y="98">0.85 s max</text><text x="528" y="168">0.42 s max</text></g></g>
+</g></svg>

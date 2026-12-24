@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 262" width="960" height="262" role="img">
+<title>The goggles relay the selected picture to a phone over local Wi-Fi</title>
+<rect width="960" height="262" rx="20" fill="#0c1928"/>
+<g font-family="sans-serif" fill="#f2f7ff">
+
+<g text-anchor="middle" font-size="17" fill="#aec4dc">
+<text text-anchor="middle" x="150" y="230">HD or analog</text><text text-anchor="middle" x="480" y="230">Local hotspot</text><text text-anchor="middle" x="810" y="230">Browser viewer</text>
+<g font-size="23" font-weight="bold" fill="#f2f7ff">
+<text text-anchor="middle" x="150" y="201">Aircraft</text><text text-anchor="middle" x="480" y="201">Goggles 3</text><text text-anchor="middle" x="810" y="201">Phone</text></g>
+<g font-size="15" fill="#66ead3"><text text-anchor="middle" x="305" y="78">Video link</text><text text-anchor="middle" x="655" y="78">2.4 GHz Wi-Fi</text></g></g>
+<g stroke="#62e6cf" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path d="M241 99h128l-9 -8m9 8-9 8M591 99h128l-9 -8m9 8-9 8"/>
+<path d="M95 60l110 76M95 136l110 -76" stroke="#bcd1e5" stroke-width="9"/>
+<g fill="#112e40"><circle cx="95" cy="60" r="23"/><circle cx="205" cy="60" r="23"/><circle cx="95" cy="136" r="23"/><circle cx="205" cy="136" r="23"/>
+<rect x="124" y="73" width="52" height="52" rx="14"/><circle cx="150" cy="99" r="13"/>
+<path d="M410 80l-9 -37m149 37 9 -37" stroke-width="8"/>
+<path d="M400 83Q480 58 560 83L555 133Q550 150 510 146L490 128H470L450 146Q410 150 405 133Z" stroke="#c8ddf1"/>
+<rect x="420" y="93" width="40" height="23" rx="9"/><rect x="500" y="93" width="40" height="23" rx="9"/>
+<rect x="735" y="52" width="150" height="92" rx="15" stroke="#c8ddf1"/></g>
+<path d="M748 128l34 -39 25 24 32 -38 33 53Z" fill="#215565" stroke-width="2"/>
+<circle cx="765" cy="75" r="6" fill="#ffc778" stroke="none"/>
+<path d="M803 98h14m-7 -7v14" stroke="#fff" stroke-width="2"/></g>
+</g></svg>
