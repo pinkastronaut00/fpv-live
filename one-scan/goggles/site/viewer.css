@@ -129,3 +129,7 @@ canvas.qr{height:auto;aspect-ratio:1;image-rendering:pixelated}
 .handoffRow.iphone a,.handoffRow.iphone button{min-width:0;padding:0 5px;font-size:14px;gap:3px}
 @media(max-width:355px){.handoffRow.iphone a,.handoffRow.iphone button{font-size:13px;padding:0 3px}.handoffRow.iphone{gap:5px}}
 @media(max-width:325px){.handoffRow.iphone [aria-hidden]{display:none}}
+
+#telemetry{margin:18px 0;color:#bfcfd2;font-size:14px}
+#telemetry summary,#saveStats{cursor:pointer;color:#caf76e;padding:10px 0}
+#metrics{white-space:pre-wrap;line-height:1.6}

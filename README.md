@@ -41,7 +41,7 @@ Choose **Low delay**, tap **Full screen** and turn your phone sideways. The scre
 | --- | --- |
 | Wi-Fi connected but no viewer | Check the selected network and automatic IP assignment. Type the full HTTP address above, including port 8787. |
 | “Loading the first frames” persists | Check for a live picture in the goggles and **Ready** in FPV Live. Try Safari directly, then **Stable** if decoding fails. |
-| Picture plays several seconds behind | Check whether playback switched to **Stable**. Select **Low delay** and tap the circular arrow to catch up. |
+| Picture plays several seconds behind | Check whether **Stable** is selected. Select **Low delay** and tap the circular arrow to catch up. |
 | Hotspot restarted and the picture disappeared | Manually reselect the hotspot in Wi-Fi settings, even with Auto-Join enabled. Reopen the viewer. |
 | Browser shortcut does nothing | Tap **Watch here** in the welcome window or enter the address manually in Safari. |
 | Thin rectangle inside the image | Check **Settings → Camera → Safe Zone → Status**. On our setup, turning this off with the O4 Air Unit Pro connected also cleared it on analog. The calibration warning is separate. |
@@ -64,7 +64,7 @@ One iPhone showed all 21 marker changes in each run. These are estimates from di
 
 | Component | Status |
 | --- | --- |
-| [FPV Live 0.3.5 preview](one-scan/) | Based on the ground-tested 0.3.4 viewer. Adds upstream attribution in the footer and source download. This build has not been tested on hardware. |
+| [FPV Live 0.3.6 local beta](one-scan/) | Based on the ground-tested 0.3.4 viewer. Adds low-delay recovery and session diagnostics. This build has not been tested on hardware. |
 | [Next version â€” camera banner preference](next/) | Experimental companion patch for Tinkerglass Analog FPV. Host-tested and linked for ARM64. No hardware validation yet. The viewer by itself cannot change a pilot HUD. |
 
 ## Build and test

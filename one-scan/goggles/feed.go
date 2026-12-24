@@ -25,7 +25,8 @@ type feed struct {
 	generation, serial, target, totalTicks, totalBytes int
 	base                                               uint64
 	width, height                                      int
-	rate                                               float64
+	rate, mbps                                         float64
+	sampleBytes                                        int
 	frames                                             int
 	recent                                             map[string]time.Time
 	lastGuest                                          time.Time
@@ -57,7 +58,7 @@ func (m *feed) clearLocked() {
 	m.init = nil
 	m.codec = ""
 	m.last = time.Time{}
-	m.rate = 0
+	m.rate, m.mbps, m.sampleBytes = 0, 0, 0
 	m.frames = 0
 }
 func (m *feed) reset(note string) {
@@ -139,7 +140,7 @@ func (m *feed) status(allowed bool) map[string]any {
 		}
 	}
 	return map[string]any{"edgeEnd": edgeEnd, "edgeKey": edgeKey, "ready": allowed && m.ready(), "fastReady": allowed && m.fastReady(), "source": m.name, "note": note, "generation": m.generation,
-		"segments": len(m.items), "width": m.width, "height": m.height, "first": first, "last": m.serial, "fps": m.rate, "hlsReady": allowed && m.hls(),
+		"segments": len(m.items), "width": m.width, "height": m.height, "first": first, "last": m.serial, "fps": m.rate, "mbps": m.mbps, "hlsReady": allowed && m.hls(),
 		"windowSeconds": float64(m.totalTicks) / clockHz, "viewers": m.guestsLocked(time.Now()), "codec": m.codec}
 }
 func (m *feed) playlist(g int) []byte {
@@ -303,8 +304,11 @@ func (p *producer) put(pts uint64, raw []byte) error {
 	m.Lock()
 	m.last = time.Now()
 	m.frames++
+	m.sampleBytes += p.part.size - start
 	if dt := m.last.Sub(m.started).Seconds(); dt >= 1 {
 		m.rate = float64(m.frames) / dt
+		m.mbps = float64(m.sampleBytes) * 8 / dt / 1e6
+		m.sampleBytes = 0
 		m.started = m.last
 		m.frames = 0
 	}

@@ -85,7 +85,12 @@ async function setup(type, rejectPlay = false, manualStable = true) {
   if(!manualStable) {
     assert.equal(mediaAttempts,1);
     const startNext=[...timers][0];timers.delete(startNext);elapsed+=500;startNext();await settle();
-    assert.equal(mediaAttempts,1,'do not retry the failed player indefinitely');
+    assert.equal(mediaAttempts,2);
+    for(let i=0;i<3;i++)await pulse(500);
+    assert.equal(mediaAttempts,5);
+    assert.equal(elements.state.textContent,'Playback stopped');
+    assert.ok(!String(video.src).includes('m3u8'));
+    elements.stable.onclick();await pulse(500);
   }else assert.equal(mediaAttempts,0);
   assert.match(video.src, /^v\/1\/[a-z0-9]{6,20}\/live\.m3u8$/);
   assert.equal(video.disableRemotePlayback, true);
@@ -110,7 +115,7 @@ async function setup(type, rejectPlay = false, manualStable = true) {
 }
 async function main() {
   await setup('webkit',false,false);
-  console.log('Camera welcome tried fast first and fell back once to Stable on decoder rejection');
+  console.log('Five decoder failures stayed in Low delay until explicit Stable');
   {
     const x=await setup('webkit');
     const e=x.elements;
@@ -144,6 +149,17 @@ async function main() {
     assert.equal(e.video.paused,false);
     console.log('iPhone welcome, no seek loop, rejected launch, confirmed handoff, idle sheet and explicit Watch here passed');
   }
+  {
+    const x=await setup('webkit'),v=x.elements.video;
+    let edge=v.currentTime+11;
+    v.seekable={length:1,start:()=>0,end:()=>edge};
+    x.elements.telemetry.open=true;
+    for(let n=0;n<40;n++){edge+=1;v.currentTime+=1;v.emit('timeupdate');await x.pulse(1000);}
+    assert.ok(edge-v.currentTime<=2.1);
+    const rows=JSON.parse(decodeURIComponent(x.elements.saveStats.href.split(',')[1])).samples;
+    assert.equal(rows.at(-1).jumps,1);
+    console.log('Moving HLS recovered from 11 seconds to',edge-v.currentTime,'seconds behind seekable edge; export passed');
+  }
   for(const type of ['css','reject','prefix']) {
     const {elements:e,window,document,stats}=await setup(type);
     await e.expand.onclick();
@@ -168,6 +184,7 @@ async function main() {
     const before=x.history.length;
     x.document.hidden=true;x.document.emit('visibilitychange');
     await x.pulse(1000);
+    assert.ok(x.history.length>before,"keep polling during hidden native fullscreen");
     const show=()=>{x.document.hidden=false;x.document.emit('visibilitychange');};
     const exit=()=>x.elements.video.emit('webkitendfullscreen');
     if(visibleFirst){show();exit();}else{exit();show();}

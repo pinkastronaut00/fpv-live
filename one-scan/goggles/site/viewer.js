@@ -14,6 +14,33 @@
  let clock=0, polling=false, since=now(), nextTry=0, lastPaint=0;
  let failed=0, compatibility=false, statusMessage='', unsupported=false;
  let nativeWide=false;
+ const hidden=()=>document.hidden&&!nativeWide;
+ const samples=[];
+ let lastSample=-Infinity,peak=0,resets=0,reason='Start',jumps=0;
+ function sample(t,mode){
+   if(t-lastSample<1000)return;
+   lastSample=t;
+   const ms=n=>n==null?null:Math.round(n);
+   const queue=lead(),r=run;
+   const row={sec:Math.round(t/1000),mode,generation:info?.generation,
+     fps:ms(info?.fps),mbps:Math.round((info?.mbps||0)*10)/10,
+     bufferMs:queue==null?null:ms(queue*1000),deliveryMs:ms(r?.transport),
+     pictureAgeMs:r?.advanced?ms(t-r.advanced):null,firstPicture,recoveries,jumps,resets,reason};
+   peak=Math.max(peak,row.bufferMs||0);
+   samples.push(row);
+   while(samples[0].sec<row.sec-120||samples.length>121)samples.shift();
+   renderStats();
+ }
+ function renderStats(){
+   const row=samples[samples.length-1];
+   if(!row)return;
+   const mode=row.mode;
+   const box=$('telemetry');
+   if(!box.open)return;
+   text($('metrics'),mode+' · '+row.sec+' s · '+row.mbps+' Mbps input\nBuffer '+(row.bufferMs??'—')+' ms · Peak '+peak+' ms\nDelivery gap '+(row.deliveryMs??'—')+' ms · Picture age '+(row.pictureAgeMs??'—')+' ms\nRejoins '+recoveries+' · Seeks '+jumps+' · Resets '+resets+'\nLast event: '+reason);
+   $('saveStats').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:'0.3.6',samples}));
+ }
+ $('telemetry').addEventListener('toggle',renderStats);
  const diagnostics=url.searchParams.has('stats');
  let recoveries=0, firstPicture=null;
  function observe(s){
@@ -103,7 +130,7 @@
    const moving=!!(run && online && !paused && !blocked && !video.paused && !video.ended &&
      video.readyState>=2 && run.advanced && t-run.advanced<1600);
    updateMode();
-   const title=stableNow()?'Stable':'Low delay';
+   const title=stableNow()?'Stable':'Low delay';sample(t,title);
    const dims=info?.width&&info?.height ? info.width+' × '+info.height:'';
    const stamp=window.innerWidth<360?title:dims+(dims?' · ':'')+title;
    const elapsed=Math.floor((t-since)/1000);
@@ -116,7 +143,7 @@
    const hint=demo?'The test alternates between wide and 4:3 video. Look for the moving bar.':
      !online&&skipped?'Stay connected to the goggles’ Wi-Fi. Open '+shortURL+' to try again.':
      !moving&&!paused&&!blocked?'The picture will appear here. Keep this page open and stay on the goggles’ Wi-Fi.':
-     run?.hls?($('modes').hidden?'Turn your phone sideways for a wider view.':'Stable adds a little delay. Try Low delay for a more recent picture.'):
+     run?.hls?($('modes').hidden?'Turn your phone sideways for a wider view.':'Stable may run several seconds behind. Try Low delay for a more recent picture.'):
      'Turn your phone sideways for a wider view. Tap the circular arrow to jump to the latest picture.';
    if(diagnostics){
      const r=run;
@@ -134,7 +161,7 @@
    $('buffer').hidden=!moving||ahead===null;
    if(moving&&ahead!==null)text($('buffer'),ahead.toFixed(1)+' s buffered');
    if(moved)show('Playback moved','One stream per phone','Video has moved to the other window.','Watch here');
-   else if(needsRetry)show('Playback stopped','Tap to reconnect','Stay on the goggles’ Wi-Fi and try again.','Retry');
+   else if(needsRetry)show('Playback stopped','Tap to reconnect',!stableNow()&&nativeHLS?'Retry Low delay or select Stable below.':'Check the goggles’ Wi-Fi and retry.','Retry');
    else if(paused)show('Paused','Ready to resume','Resume at the latest picture.','Resume');
    else if(blocked)show('Ready to play',title,'','Play video');
    else if(!online && skipped)show('Reconnecting','Check the Wi-Fi','Stay on the goggles’ Wi-Fi.','Retry');
@@ -198,16 +225,15 @@
  }
  function resync(s,hard=false) {
    if(!current(s))return;
-   // Once a native player is selected, never alternate back to MSE on a
-   // timeout. Native playback is allowed to buffer on its own timeline.
+   resets++;reason=s.hls?'Stable restart':hard?'Decoder or stream reset':'Slow or interrupted delivery';
    if(s.hls) {
      if(++failed>1){
        clear();needsRetry=true;blocked=false;paint(true);return;
      }
    } else {
      failed++;
-     if(nativeHLS && (hard || failed>=2)) {compatibility=true;failed=0;}
-     else if(failed>4){clear();needsRetry=true;blocked=false;paint(true);return;}
+     // Keep fast playback selected across transient failures.
+     if(failed>4){clear();needsRetry=true;blocked=false;paint(true);return;}
    }
    clear();blocked=false;unsupported=false;since=now();nextTry=now()+(s.hls?950:320);
    statusMessage=compatibility?'Preparing stable playback…':'Catching up to the latest picture…';
@@ -231,13 +257,13 @@
    if(!b?.length)return;
    const j=b.length-1, a=b.start(j), e=b.end(j), dt=e-video.currentTime;
    const t=now(), gap=video.currentTime<a-.04;
-   const late=s.advanced && dt>.42 && t-(s.lastJump||0)>=1900;
+   const late=s.advanced && dt>.42 && (!s.lastJump||t-s.lastJump>=(dt>.75?550:1400));
    if(!s.primed||force||gap||late){
      // A time exactly at buffered.end is not playable. Land inside the
      // last few frames to avoid immediately hitting the buffer boundary.
      const to=Math.max(a,e-2.5/Math.max(10,Math.min(120,info?.fps||30)));
      if(gap || (to>video.currentTime+.085 && (force||!s.primed||late))){
-       try{video.currentTime=to;s.lastJump=t;}catch(_){}
+       try{video.currentTime=to;if(s.primed){jumps++;reason='Catch up';}s.lastJump=t;}catch(_){}
      }
      s.primed=true;
    }
@@ -345,7 +371,7 @@
  // nearly empty. Rejoin on a newer keyframe without replacing the decoder.
  function renew(s){
    if(!current(s)||s.hls||s.fresh||!s.next)return;
-   recoveries++;s.fresh=true;s.renewed=now();s.slow=0;
+   recoveries++;reason='Rejoin at keyframe';s.fresh=true;s.renewed=now();s.slow=0;
    s.pipe?.abort();s.part?.abort();
  }
  function watchEdge(s,i){
@@ -353,7 +379,7 @@
    if(!s.last||!i.fastReady||i.edgeEnd<=s.last||s.fresh){s.slow=0;return;}
    const lag=(i.edgeEnd-s.last)/90000;
    s.slow=lag>.5?(s.slow||0)+1:0;
-   if((lag>.85||s.slow>=2)&&i.edgeKey>=s.last&&(!s.renewed||now()-s.renewed>1500))renew(s);
+   if((lag>.75||s.slow>=2)&&i.edgeKey>=s.last&&(!s.renewed||now()-s.renewed>1500))renew(s);
  }
  async function pump(s,engine){
    const ms=s.ms=new engine.type();
@@ -436,12 +462,12 @@
  }
  async function tick(){
    if(polling)return;
-   if(paused||document.hidden)return;
+   if(paused||hidden())return;
    polling=true;
    try {
      const generation=rev;
      const i=await get('status.json?v='+id+'&role='+claim+'&phase='+phase(),null,true);
-     if(generation!==rev||document.hidden||paused)return;
+     if(generation!==rev||hidden()||paused)return;
      claim='keep';
      if(i.elsewhere){transfer();return;}
      online=true;skipped=0;
@@ -459,11 +485,28 @@
        if(!s.hls){
          s.readySince=i.fastReady?(s.readySince||now()):0;
          watchEdge(s,i);
+         if(i.fastReady&&s.advanced&&!s.sb?.updating){
+           const stale=lead()>1.5||s.transport>1500;
+           s.behind=stale?(s.behind||0)+1:0;
+           if(s.behind>=4&&!s.fresh&&(!s.renewed||now()-s.renewed>1400)){
+             resync(s,false);reason='Persistent backlog';return;
+           }
+           if(!video.seeking&&lead()>.75)follow(s);
+         }
        }
        if(s.hls){
+         // HLS normally sits several seconds back. Only correct sustained excess.
+         const b=video.seekable;
+         if(s.advanced&&b.length&&!video.seeking&&b.end(b.length-1)-video.currentTime>6){
+           s.behind=(s.behind||0)+1;
+           if(s.behind>=2&&(!s.jumpAt||now()-s.jumpAt>8000)){
+             s.jumpAt=now();s.behind=0;
+             try{video.currentTime=Math.max(b.start(b.length-1),b.end(b.length-1)-2);jumps++;reason='Stable catch up';}catch(_){}
+           }
+         }else s.behind=0;
          if(delay>22000)resync(s,true);
        } else if(delay>4200 && i.fastReady){
-         // Retry low delay once before automatic compatibility fallback.
+         // Retry the low-delay decoder without switching engines.
          if(s.readySince && now()-s.readySince>4000)resync(s,false);
        } else if(delay>1250&&i.fastReady&&s.sb&&!s.sb.updating&&(!s.rescue||now()-s.rescue>1700)){
          s.rescue=now();
@@ -480,7 +523,7 @@
      if(!run||(skipped>=3&&!progressing)){online=false;if(skipped>=5)clear();blocked=false;unsupported=false;nextTry=0;}
    }finally{
      polling=false;paint(true);
-     if(!paused&&!document.hidden&&!needsRetry){
+     if(!paused&&!hidden()&&!needsRetry){
        const age=now()-since;
        schedule(claim!=='keep'?50:!online?820:run?(run.hls?950:350):age<2000?80:age<5500?210:620);
      }
@@ -525,6 +568,8 @@
  $('toggle').onclick=toggle;
  $('bigPlay').onclick=toggle;
  $('refresh').onclick=()=>{
+   reason='Return to live';
+   if(run?.hls&&modeFor(info?.codec)){choose('fast');return;}
    if(run&&!run.hls&&run.next&&!blocked&&!paused&&online){
      follow(run,true);renew(run);return;
    }
