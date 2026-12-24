@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 224" width="960" height="224" role="img">
+<title>Scan the pilot’s Wi-Fi QR, join the goggles hotspot, then watch the flight on your phone</title>
+<rect width="960" height="224" rx="22" fill="#0a1013"/>
+<g stroke="#caf76e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M287 83h54l-11 -11m11 11-11 11M607 83h54l-11 -11m11 11-11 11"/>
+<path d="M111 55V35h20m58 0h20v20m0 55v20h-20m-58 0h-20v-20"/>
+<path stroke="#f4f8f8" stroke-width="6" d="M128 51h22v22h-22zM170 51h22v22h-22zM128 92h22v22h-22zM170 91v11h11v12h11m0-23v3m-22 20h1"/>
+<path d="M117 83h86"/>
+<path d="M449 48q31-26 62 0M459 59q21-18 42 0M470 70q10-9 20 0"/>
+<circle cx="480" cy="78" r="2" fill="#caf76e"/>
+<path d="M420 95Q480 83 540 95l-5 28q-1 6-10 6h-24l-12-12h-18l-12 12h-24q-9 0-10-6Z" stroke="#f4f8f8" fill="#203036"/>
+<path d="M439 107h18m46 0h18"/>
+<rect x="727" y="41" width="146" height="85" rx="14" stroke="#f4f8f8" fill="#17252a"/>
+<path d="M738 112l28-32 21 21 35-40 40 51Z" fill="#395650" stroke="none"/>
+<circle cx="752" cy="62" r="7" fill="#f8c574" stroke="none"/>
+<path d="M792 67l25 16-25 16Z" fill="#caf76e" stroke="#caf76e" stroke-width="2"/>
+</g>
+<g font-family="Arial, sans-serif" font-weight="bold" font-size="26" fill="#f4f8f8">
+<text text-anchor="middle" x="160" y="171">1. Scan the QR</text>
+<text text-anchor="middle" x="480" y="171">2. Join Wi-Fi</text>
+<text text-anchor="middle" x="800" y="171">3. Watch live</text>
+<g font-size="19" font-weight="normal" fill="#bbcbce">
+<text text-anchor="middle" x="160" y="201">Use your phone camera</text>
+<text text-anchor="middle" x="480" y="201">Connect to the goggles</text>
+<text text-anchor="middle" x="800" y="201">Tap Play if prompted</text>
+</g></g></svg>

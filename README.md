@@ -1,12 +1,16 @@
 # FPV Live
 
+**Scan a QR code and watch the pilot’s view on your phone.** No spectator app, account or internet connection required.
+
+![1. Scan the pilot’s Wi-Fi QR with your phone camera. 2. Join the goggles’ network. 3. Watch in the welcome window and tap Play if prompted.](docs/watch.svg)
+
+When the pilot starts sharing, scan their Wi-Fi QR on your **iPhone or Android phone**. Tap **Join** or **Connect** and stay connected even if you see “No internet.” Watch the HD or analog feed from DJI Goggles 3 in the welcome window.
+
 ![FPV Live welcome screen in demo mode showing video, Full screen, Low delay and Open in browser controls](docs/viewer.jpg)
 
-**Scan the pilot’s Wi-Fi QR → tap Join → watch in the welcome window.** Tap **Play** if needed, then **Full screen** and turn your phone sideways. [No welcome window?](#watch-on-a-phone)
+Choose **Low delay**, tap **Full screen** and turn your phone sideways. The screenshot shows the actual 0.3.5 viewer in Chrome’s mobile layout with an AI-generated sample scene.
 
-*Screenshot of FPV Live 0.3.5 running in Chrome’s mobile layout with an AI-generated sample scene.*
-
-Share the digital or analog picture from DJI Goggles 3 with a nearby phone. The goggles host the viewer over local Wi-Fi. Spectators can see the pilot’s on-screen display (OSD) without installing a phone app or using mobile data.
+**No welcome window?** Open [the viewer](http://192.168.4.1:8787/) in Safari or Chrome while connected to the goggles. [iPhone ground tests](docs/verification.md) covered version 0.3.4. Android playback still needs device testing.
 
 **Spectators only.** Pilot through the goggles. The phone picture can freeze or arrive late. Start and stop sharing on the ground.
 
@@ -27,7 +31,7 @@ Share the digital or analog picture from DJI Goggles 3 with a nearby phone. The 
 
 1. **Pilot — start sharing.** With the aircraft disarmed, check the picture in the goggles. Select **Mods → FPV Live → FPV Live** once. Wait for **Ready**.
 2. **Spectator — join Wi-Fi.** Scan the Wi-Fi QR with the phone camera and accept **Join**. If iOS offers **Use Without Internet**, choose it to stay connected.
-3. **Open the picture.** Watch in the welcome window and tap **Play** if needed. If the window never appears, open Safari and enter **`http://192.168.4.1:8787/`** while connected to the goggles.
+3. **Open the picture.** Watch in the welcome window and tap **Play** if needed. If the window never appears, open Safari or Chrome and enter **`http://192.168.4.1:8787/`** while connected to the goggles.
 4. **Choose Low delay.** Tap **Full screen** and turn the phone sideways. Try **Stable** if the phone struggles to play the stream and you can tolerate more delay.
 5. **Pilot — stop sharing.** On the ground, press **FPV Live** again. Closing the browser or locking the phone can leave the hotspot running.
 
