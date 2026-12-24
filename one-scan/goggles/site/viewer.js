@@ -59,7 +59,7 @@
    text($('metrics'),bridge+'\nInput drift '+fmt(row.arrivalDriftMs)+' ms · Key '+fmt(row.keyIntervalMs)+' ms'+
      '\nPhone write '+fmt(row.writeMs)+' ms · Cuts '+fmt(row.serverCuts)+
      '\nDisplayed gap ≥ '+fmt(row.displayedGapMs)+' ms · Poll age '+fmt(row.statusAgeMs)+' ms\n'+mode+' · '+row.sec+' s · '+row.mbps+' Mbps input\nBuffer '+(row.bufferMs??'—')+' ms · Peak '+peak+' ms\nDelivery gap '+(row.deliveryMs??'—')+' ms · Picture age '+(row.pictureAgeMs??'—')+' ms\nRejoins '+recoveries+' · Seeks '+jumps+' · Resets '+resets+'\nLast event: '+reason);
-   $('saveStats').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:'0.3.7',samples}));
+   $('saveStats').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:'0.4.0',samples}));
  }
  $('telemetry').addEventListener('toggle',renderStats);
  const diagnostics=url.searchParams.has('stats');
